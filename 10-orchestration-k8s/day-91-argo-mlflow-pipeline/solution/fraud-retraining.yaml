@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: fraud-retraining
+  namespace: argo
+spec:
+  concurrencyPolicy: Forbid
+  schedules:
+    - '* * * * *'
+  timezone: Etc/UTC
+  workflowSpec:
+    workflowTemplateRef:
+      name: fraud-training-pipeline

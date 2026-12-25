@@ -37,6 +37,7 @@ A CronWorkflow is a schedule plus a normal workflow spec. `concurrencyPolicy: Fo
 
 *Added afterwards; not part of the lab.*
 
+- Argo labels every scheduled run, so you can list them with `kubectl get workflows -n argo -l workflows.argoproj.io/cron-workflow=fraud-retraining`.
 - `schedules` (a list) needs Argo Workflows 3.6 or later. Older versions use the single `schedule` field.
 - Retraining every minute is only for demonstration. Use a realistic interval, or trigger on drift.
 - Alert when no run has succeeded recently. A schedule that silently stops produces no failed run to notice.

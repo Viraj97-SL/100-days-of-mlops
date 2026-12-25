@@ -2,17 +2,18 @@
 
 My solutions and notes from the [KodeKloud](https://engineer.kodekloud.com/) 100 Days of MLOps challenge. Each write-up covers what broke, why, how I fixed it, and what I would do differently in production.
 
-**Challenge progress:** 92/100 tasks completed · **Write-ups:** 5/100
+**Challenge progress:** 92/100 tasks completed · **Write-ups:** 23/100
 
 ## Where to start
 
 - **Have an error?** Use the [troubleshooting index](docs/troubleshooting.md).
 - **Good first read:** [Day 91](10-orchestration-k8s/day-91-argo-mlflow-pipeline/), one stuck pipeline with three separate causes.
+- **New to data versioning?** Read [Days 10-19](02-dvc/) in order.
 - **Following the challenge?** Try each task before reading the solution.
 
 ## How to read a write-up
 
-- **Fix** and **Lesson** come from my own lab work.
+- **Problem**, **Fix** and **What went wrong** come from my notes and terminal output during the labs.
 - **Production notes** were added later and go beyond the lab.
 - Anything missing from my notes is marked as missing.
 
@@ -33,29 +34,29 @@ CI also validates the Kubernetes and Argo files and scans for secrets.
 | Day | Task | Completed |
 |---|---|---|
 | 1 | Create a Python Virtual Environment for ML | 2026-05-12 |
-| 2 | Fix a Broken JupyterLab Server Configuration | 2026-05-13 |
-| 3 | Fix a Broken uv Lockfile Specification | 2026-05-15 |
-| 4 | Add a .gitignore and Untrack Committed Artifacts | 2026-05-16 |
-| 5 | Fix a Broken ML Workflow Makefile | 2026-05-17 |
-| 6 | Fix a Broken Ruff and Black Configuration | 2026-05-18 |
-| 7 | Test and Package the Fraud-Detection Module | 2026-05-19 |
-| 8 | Fix a Broken pre-commit Configuration | 2026-05-20 |
-| 9 | Fix a Broken Cookiecutter Template for ML Projects | 2026-05-21 |
+| 2 | [Fix a Broken JupyterLab Server Configuration](01-foundations/day-02-jupyterlab-config/) | 2026-05-13 |
+| 3 | [Fix a Broken uv Lockfile Specification](01-foundations/day-03-uv-lockfile/) | 2026-05-15 |
+| 4 | [Add a .gitignore and Untrack Committed Artifacts](01-foundations/day-04-project-structure/) | 2026-05-16 |
+| 5 | [Fix a Broken ML Workflow Makefile](01-foundations/day-05-makefile/) | 2026-05-17 |
+| 6 | [Fix a Broken Ruff and Black Configuration](01-foundations/day-06-ruff-black/) | 2026-05-18 |
+| 7 | [Test and Package the Fraud-Detection Module](01-foundations/day-07-python-package/) | 2026-05-19 |
+| 8 | [Fix a Broken pre-commit Configuration](01-foundations/day-08-pre-commit/) | 2026-05-20 |
+| 9 | [Fix a Broken Cookiecutter Template for ML Projects](01-foundations/day-09-cookiecutter/) | 2026-05-21 |
 
 ### Data versioning with DVC
 
 | Day | Task | Completed |
 |---|---|---|
-| 10 | Initialize DVC in an Existing Git Repository | 2026-05-23 |
-| 11 | Track a Dataset with DVC | 2026-05-24 |
-| 12 | Fix a Broken DVC Remote and Push to SeaweedFS | 2026-05-25 |
-| 13 | Pull DVC-Tracked Data from Remote | 2026-05-26 |
-| 14 | Create a DVC Pipeline for Data Processing | 2026-05-27 |
-| 15 | Parameterize a DVC Pipeline | 2026-05-28 |
-| 16 | Track ML Metrics with DVC | 2026-05-29 |
-| 17 | Run and Compare DVC Experiments | 2026-05-31 |
-| 18 | Version Datasets and Models Across Git Branches | 2026-06-01 |
-| 19 | Complete a Production DVC Pipeline with SeaweedFS Remote | 2026-06-02 |
+| 10 | [Initialize DVC in an Existing Git Repository](02-dvc/day-10-dvc-init/) | 2026-05-23 |
+| 11 | [Track a Dataset with DVC](02-dvc/day-11-track-dataset/) | 2026-05-24 |
+| 12 | [Fix a Broken DVC Remote and Push to SeaweedFS](02-dvc/day-12-dvc-remote-push/) | 2026-05-25 |
+| 13 | [Pull DVC-Tracked Data from Remote](02-dvc/day-13-dvc-pull/) | 2026-05-26 |
+| 14 | [Create a DVC Pipeline for Data Processing](02-dvc/day-14-dvc-pipeline/) | 2026-05-27 |
+| 15 | [Parameterize a DVC Pipeline](02-dvc/day-15-dvc-params/) | 2026-05-28 |
+| 16 | [Track ML Metrics with DVC](02-dvc/day-16-dvc-metrics/) | 2026-05-29 |
+| 17 | [Run and Compare DVC Experiments](02-dvc/day-17-dvc-experiments/) | 2026-05-31 |
+| 18 | [Version Datasets and Models Across Git Branches](02-dvc/day-18-data-branches/) | 2026-06-01 |
+| 19 | [Complete a Production DVC Pipeline with SeaweedFS Remote](02-dvc/day-19-dvc-capstone/) | 2026-06-02 |
 
 ### Experiment tracking with MLflow
 
@@ -183,7 +184,7 @@ CI also validates the Kubernetes and Argo files and scans for secrets.
 | 99 | Capstone (3/4): GitOps Continuous Deployment with ArgoCD | Not yet |
 | 100 | Capstone (4/4): Close the Loop with Prometheus + Grafana Observability | Not yet |
 
-Linked tasks have a write-up.
+Linked tasks have a write-up. KodeKloud has revised some tasks since I completed them; those pages say so.
 
 ## Note
 

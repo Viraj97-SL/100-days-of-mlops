@@ -22,14 +22,14 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest
+      - run: pytest -n auto
 
   manifests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       KUBECONFORM_VERSION: v0.8.0
-      ARGO_VERSION: v3.7.18
+      ARGO_VERSION: v4.0.4
     steps:
       - uses: actions/checkout@v4
       - name: Install validators
@@ -40,7 +40,7 @@ jobs:
       - name: Validate Kubernetes manifests
         run: /tmp/kubeconform -strict -summary 10-orchestration-k8s/day-92-*/solution
       - name: Lint Argo manifests
-        run: /tmp/argo lint --offline 10-orchestration-k8s/day-89-*/solution 10-orchestration-k8s/day-90-*/solution
+        run: /tmp/argo lint --offline 10-orchestration-k8s/day-89-*/solution 10-orchestration-k8s/day-90-*/solution 10-orchestration-k8s/day-91-*/solution
 
   secrets:
     runs-on: ubuntu-latest

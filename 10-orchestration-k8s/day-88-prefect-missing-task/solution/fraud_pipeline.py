@@ -1,8 +1,6 @@
 """Prefect 3.x flow for the fraud-detection pipeline.
 
-Structure: prep -> train -> evaluate. Each step is a `@task`-decorated
-function -- or should be. Inspect the evaluate node on the Prefect UI's
-Flow Run graph to see whether it is being tracked.
+prep -> train -> evaluate. Every step needs `@task` to appear in the run graph.
 """
 
 from __future__ import annotations

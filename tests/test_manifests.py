@@ -7,7 +7,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS = ROOT / "10-orchestration-k8s"
-SOLUTION_YAML = sorted(ROOT.glob("*/day-*/solution/**/*.y*ml"))
+SOLUTION_YAML = sorted(
+    p for p in ROOT.glob("*/day-*/solution/**/*.y*ml") if "{{" not in str(p)
+)
 DAYS = sorted(p for p in ROOT.glob("*/day-*") if p.is_dir())
 
 
@@ -42,6 +44,25 @@ def test_day_90_is_scheduled_without_overlap():
     spec = load("day-90-argo-cronworkflow/solution/fraud-retraining.yaml")["spec"]
     assert spec["schedules"] == ["* * * * *"]
     assert spec["concurrencyPolicy"] == "Forbid"
+
+
+def test_day_91_references_match_what_they_point_to():
+    base = "day-91-argo-mlflow-pipeline/solution"
+    template = load(f"{base}/fraud-training-pipeline.yaml")
+    cron = load(f"{base}/fraud-retraining.yaml")
+    steps = {t["name"]: t for t in template["spec"]["templates"]}
+
+    output = steps["train"]["outputs"]["parameters"][0]["name"]
+    register = steps["main"]["steps"][1][0]
+    value = register["arguments"]["parameters"][0]["value"]
+    assert value == f"{{{{steps.train.outputs.parameters.{output}}}}}"
+
+    for name in ("train", "register"):
+        env = {e["name"]: e["value"] for e in steps[name]["script"]["env"]}
+        assert "//mlflow.mlflow.svc" in env["MLFLOW_TRACKING_URI"]
+
+    reference = cron["spec"]["workflowSpec"]["workflowTemplateRef"]["name"]
+    assert reference == template["metadata"]["name"]
 
 
 def test_day_92_service_reaches_the_container():

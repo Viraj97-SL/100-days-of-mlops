@@ -47,5 +47,5 @@ In the lab, the endpoints changed from `10.244.0.5:8080,10.244.0.6:8080` to `10.
 
 - **Ready did not mean reachable.** There is no `readinessProbe`, so Kubernetes only knew the containers had started.
 - **Name the port.** Use `name: http` on the container and `targetPort: http` on the Service, so the number lives in one place.
-- **Refused or timed out?** My notes say the requests timed out. Calling a closed port on an nginx container directly gives "connection refused" straight away. A timeout more often suggests dropped traffic, such as a NetworkPolicy.
+- **Refused or timed out?** The task described the requests as timing out, but I did not record the failure myself. Calling a closed port on an nginx container directly gives "connection refused" straight away. A timeout more often suggests dropped traffic, such as a NetworkPolicy.
 - `kubectl get endpoints` is deprecated from Kubernetes 1.33. Use `kubectl get endpointslices -l kubernetes.io/service-name=fraud-detector-svc`.

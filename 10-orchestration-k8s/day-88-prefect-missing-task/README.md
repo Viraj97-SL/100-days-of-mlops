@@ -19,7 +19,13 @@ The `fraud-pipeline` deployment ran `prep`, `train` and `evaluate`, but the flow
  def evaluate(model: str) -> float:
 ```
 
-Full file: [`solution/fraud_pipeline.py`](solution/fraud_pipeline.py). I then redeployed with the lab's Makefile and triggered a Quick Run. The Makefile and exact commands are missing from my notes.
+Full file: [`solution/fraud_pipeline.py`](solution/fraud_pipeline.py). I then redeployed and triggered a Quick Run. The running process had to be restarted first, because `serve()` keeps using the code it started with:
+
+```bash
+cd /root/code/prefect
+make                                      # the lab's Makefile; its contents are not in my notes
+tail -n 20 /var/log/prefect-serve.log
+```
 
 ## Verify
 

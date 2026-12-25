@@ -2,12 +2,13 @@
 
 My solutions and notes from the [KodeKloud](https://engineer.kodekloud.com/) 100 Days of MLOps challenge. Each write-up covers what broke, why, how I fixed it, and what I would do differently in production.
 
-**Challenge progress:** 92/100 tasks completed · **Write-ups:** 23/100
+**Challenge progress:** 92/100 tasks completed · **Write-ups:** 44/100
 
 ## Where to start
 
 - **Have an error?** Use the [troubleshooting index](docs/troubleshooting.md).
 - **Good first read:** [Day 91](10-orchestration-k8s/day-91-argo-mlflow-pipeline/), one stuck pipeline with three separate causes.
+- **Interested in silent bugs?** Read [Day 37](04-training/day-37-pipeline-wiring/) and [Day 27](03-mlflow/day-27-registry-preprocessing/), where nothing crashes but the result is wrong.
 - **New to data versioning?** Read [Days 10-19](02-dvc/) in order.
 - **Following the challenge?** Try each task before reading the solution.
 
@@ -25,7 +26,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-CI also validates the Kubernetes and Argo files and scans for secrets.
+The PyTorch test is skipped unless you also install `torch`. CI also validates the Kubernetes and Argo files and scans for secrets.
 
 ## Tasks
 
@@ -62,32 +63,32 @@ CI also validates the Kubernetes and Argo files and scans for secrets.
 
 | Day | Task | Completed |
 |---|---|---|
-| 20 | Start the MLflow Tracking Server | 2026-06-05 |
-| 21 | Log an ML Experiment to MLflow | 2026-06-07 |
-| 22 | Create and Organize MLflow Experiments | 2026-06-08 |
-| 23 | Search, Compare, and Triage MLflow Runs | 2026-06-09 |
-| 24 | Enable MLflow Autologging | 2026-06-14 |
-| 25 | Register, Version, and Manage Model Lifecycle | 2026-06-16 |
-| 26 | Log a Model with a Signature and Validate Inputs | 2026-07-07 |
-| 27 | Load Model from Registry with Custom Preprocessing | 2026-07-29 |
-| 28 | Fix a Broken MLflow Project and Re-Run It | 2026-08-06 |
-| 29 | Fix MLflow's Remote Artifact-Store Wiring (PostgreSQL + SeaweedFS) | 2026-08-11 |
-| 30 | End-to-End MLflow: Register, Serve, and Monitor the Champion | 2026-08-12 |
+| 20 | [Start the MLflow Tracking Server](03-mlflow/day-20-mlflow-server/) | 2026-06-05 |
+| 21 | [Log an ML Experiment to MLflow](03-mlflow/day-21-log-experiment/) | 2026-06-07 |
+| 22 | [Create and Organize MLflow Experiments](03-mlflow/day-22-organize-experiments/) | 2026-06-08 |
+| 23 | [Search, Compare, and Triage MLflow Runs](03-mlflow/day-23-triage-runs/) | 2026-06-09 |
+| 24 | [Enable MLflow Autologging](03-mlflow/day-24-autologging/) | 2026-06-14 |
+| 25 | [Register, Version, and Manage Model Lifecycle](03-mlflow/day-25-model-registry/) | 2026-06-16 |
+| 26 | [Log a Model with a Signature and Validate Inputs](03-mlflow/day-26-model-signature/) | 2026-07-07 |
+| 27 | [Load Model from Registry with Custom Preprocessing](03-mlflow/day-27-registry-preprocessing/) | 2026-07-29 |
+| 28 | [Fix a Broken MLflow Project and Re-Run It](03-mlflow/day-28-mlflow-project/) | 2026-08-06 |
+| 29 | [Fix MLflow's Remote Artifact-Store Wiring (PostgreSQL + SeaweedFS)](03-mlflow/day-29-remote-artifact-store/) | 2026-08-11 |
+| 30 | [End-to-End MLflow: Register, Serve, and Monitor the Champion](03-mlflow/day-30-serve-and-monitor/) | 2026-08-12 |
 
 ### Training pipelines
 
 | Day | Task | Completed |
 |---|---|---|
-| 31 | Fix a Broken Config-Driven Training Setup | 2026-08-15 |
-| 32 | Make a Training Script Reproducible (Seed Discipline) | 2026-08-16 |
-| 33 | Fix a Broken Evaluation Script and Metrics Report | 2026-08-17 |
-| 34 | Fix a Broken Cross-Validation Loop (Stratified + Aggregates) | 2026-08-18 |
-| 35 | Fix a Broken Optuna Tuner with MLflow Logging | 2026-08-19 |
-| 36 | Fix a Multi-Model Bake-Off in the MLflow Compare View | 2026-08-23 |
-| 37 | Fix a Four-Stage Training Pipeline's Inter-Stage Wiring | 2026-08-27 |
-| 38 | Fix a Parallel-Training Bake-Off (n_jobs Backend) | 2026-08-31 |
-| 39 | Make a PyTorch Trainer Device-Aware with Checkpointing | 2026-09-01 |
-| 40 | Fix and Complete a Five-Stage Training Capstone | 2026-09-02 |
+| 31 | [Fix a Broken Config-Driven Training Setup](04-training/day-31-config-driven/) | 2026-08-15 |
+| 32 | [Make a Training Script Reproducible (Seed Discipline)](04-training/day-32-reproducible-training/) | 2026-08-16 |
+| 33 | [Fix a Broken Evaluation Script and Metrics Report](04-training/day-33-evaluation-report/) | 2026-08-17 |
+| 34 | [Fix a Broken Cross-Validation Loop (Stratified + Aggregates)](04-training/day-34-cross-validation/) | 2026-08-18 |
+| 35 | [Fix a Broken Optuna Tuner with MLflow Logging](04-training/day-35-optuna-tuning/) | 2026-08-19 |
+| 36 | [Fix a Multi-Model Bake-Off in the MLflow Compare View](04-training/day-36-model-bakeoff/) | 2026-08-23 |
+| 37 | [Fix a Four-Stage Training Pipeline's Inter-Stage Wiring](04-training/day-37-pipeline-wiring/) | 2026-08-27 |
+| 38 | [Fix a Parallel-Training Bake-Off (n_jobs Backend)](04-training/day-38-parallel-training/) | 2026-08-31 |
+| 39 | [Make a PyTorch Trainer Device-Aware with Checkpointing](04-training/day-39-pytorch-checkpointing/) | 2026-09-01 |
+| 40 | [Fix and Complete a Five-Stage Training Capstone](04-training/day-40-training-capstone/) | 2026-09-02 |
 
 ### Features, secrets and data quality
 

@@ -4,6 +4,7 @@ The lab's own Python scripts are not included in this repository. These
 stand-ins write the same files, which is all the pipeline definitions need.
 """
 
+import contextlib
 import os
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ ENV = {
     **os.environ,
     "PATH": BIN + os.pathsep + os.environ["PATH"],
     "DVC_NO_ANALYTICS": "1",
+    "MLFLOW_DISABLE_TELEMETRY": "true",
     "GIT_AUTHOR_NAME": "test",
     "GIT_AUTHOR_EMAIL": "test@example.com",
     "GIT_COMMITTER_NAME": "test",
@@ -79,3 +81,68 @@ def project(tmp_path):
     repo.write("src/data/split_data.py", COPY.format(src=clean, outs=splits))
     repo.write("src/models/train.py", TRAIN)
     return repo
+
+
+class Workspace(Project):
+    """A folder with fraud data and its own empty MLflow database."""
+
+    def script(self, solution: str, *args: str, ok: bool = True) -> str:
+        return self.run(sys.executable, str(ROOT / solution), *args, ok=ok)
+
+    def script_with(self, solution: str, old: str, new: str, ok: bool) -> str:
+        """Run a solution with a bug put back in."""
+        source = (ROOT / solution).read_text()
+        assert old in source, f"{old!r} not found in {solution}"
+        self.write("broken.py", source.replace(old, new))
+        return self.run(sys.executable, "broken.py", ok=ok)
+
+    def runs(self, experiment: str):
+        import mlflow
+
+        return mlflow.search_runs(experiment_names=[experiment])
+
+
+@pytest.fixture(scope="session")
+def empty_mlflow_db(tmp_path_factory):
+    """Creating the database is slow, so do it once and copy it."""
+    pytest.importorskip("mlflow")
+    from mlflow import MlflowClient
+
+    path = tmp_path_factory.mktemp("mlflow") / "mlflow.db"
+    # MLflow stores the default artifact folder relative to where this runs.
+    with contextlib.chdir(path.parent):
+        MlflowClient(tracking_uri=f"sqlite:///{path}").search_experiments()
+    return path
+
+
+@pytest.fixture
+def workspace(tmp_path, empty_mlflow_db, monkeypatch):
+    import mlflow
+    import numpy as np
+    import pandas as pd
+
+    shutil.copy(empty_mlflow_db, tmp_path / "mlflow.db")
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setitem(ENV, "MLFLOW_TRACKING_URI", uri)
+    mlflow.set_tracking_uri(uri)
+    mlflow.set_registry_uri(uri)
+
+    rng = np.random.default_rng(0)
+    amount, hour = rng.uniform(1, 1000, 200).round(2), rng.integers(0, 24, 200)
+    risk = amount / 1000 + rng.normal(0, 0.2, 200)
+    data = pd.DataFrame(
+        {
+            "amount": amount,
+            "hour": hour,
+            "num_tx_past_day": rng.integers(0, 20, 200),
+            "is_fraud": (risk > 0.7).astype(int),
+        }
+    )
+    for name in ("data/train.csv", "data/test.csv", "data/raw/train.csv"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        data.to_csv(tmp_path / name, index=False)
+
+    yield Workspace(tmp_path)
+    mlflow.set_tracking_uri(None)
+    mlflow.set_registry_uri(None)

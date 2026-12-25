@@ -23,6 +23,29 @@ Start from what you can see.
 | Two versions have the same dataset hash | The new data was not added or committed | `git diff` on the `.dvc` file | [18](../02-dvc/day-18-data-branches/) |
 | `output '...' does not exist` | The script writes a different filename | What the script actually saves | [19](../02-dvc/day-19-dvc-capstone/) |
 
+## MLflow
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| Server will not start | Database folder missing, or wrong driver | The server log | [20](../03-mlflow/day-20-mlflow-server/), [29](../03-mlflow/day-29-remote-artifact-store/) |
+| No **Register Model** button | The model is listed on another tab | The run's Overview tab | [25](../03-mlflow/day-25-model-registry/) |
+| Same input, different prediction | Scaling values come from the batch | Where the mean and std are calculated | [27](../03-mlflow/day-27-registry-preprocessing/) |
+| `Could not find main among entry points` | No entry point named `main` | `-e <name>` | [28](../03-mlflow/day-28-mlflow-project/) |
+| `mlflow run` fails with `No such file or directory: 'None'` | The environment tool is not installed | `--env-manager` | [28](../03-mlflow/day-28-mlflow-project/) |
+| `NoCredentialsError` when logging a model | The client uploads directly to storage | Which program makes the call | [29](../03-mlflow/day-29-remote-artifact-store/) |
+| `curl` reports status `000` | Nothing is answering yet | Wait, then check the port | [30](../03-mlflow/day-30-serve-and-monitor/) |
+
+## Training
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| Scores change on every run | A random step has no seed | Data split and model | [32](../04-training/day-32-reproducible-training/) |
+| Tuning saves the worst settings | Search direction is `minimize` | `create_study(direction=...)` | [35](../04-training/day-35-optuna-tuning/) |
+| Pipeline succeeds but ignores a stage | A stage reads the wrong file | Row counts between stages | [37](../04-training/day-37-pipeline-wiring/) |
+| `Run with UUID ... is already active` | A run was started inside another | Indentation, or `nested=True` | [38](../04-training/day-38-parallel-training/) |
+| `forward() missing 1 required positional argument` | The model was called with no input | Extra `()` after `.to(device)` | [39](../04-training/day-39-pytorch-checkpointing/) |
+| A report is empty although the code looks right | It is overwritten later in the file | Every write to that file | [40](../04-training/day-40-training-capstone/) |
+
 ## Orchestration and Kubernetes
 
 | Symptom | Likely cause | Check first | Day |

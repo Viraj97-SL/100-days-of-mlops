@@ -7,3 +7,6 @@ __pycache__/
 *.key
 kubeconfig*
 .DS_Store
+mlruns/
+mlartifacts/
+mlflow.db

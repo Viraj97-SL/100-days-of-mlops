@@ -1,0 +1,40 @@
+# For a local machine only: Jupyter has no login here.
+services:
+  jupyter:
+    image: jupyter/base-notebook:python-3.11
+    container_name: ml-jupyter
+    command: start-notebook.sh --NotebookApp.token=''
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./notebooks:/home/jovyan/work
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.14.0
+    container_name: ml-mlflow
+    command: >-
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+      --allowed-hosts '*'
+      --cors-allowed-origins '*'
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.48
+    container_name: ml-seaweedfs
+    command: server -dir=/data -s3
+    ports:
+      - "9000:8333" # S3 API
+      - "9001:8888" # Filer UI
+    volumes:
+      - seaweedfs-data:/data
+
+volumes:
+  mlflow-data:
+  seaweedfs-data:

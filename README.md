@@ -2,13 +2,13 @@
 
 My solutions and notes from the [KodeKloud](https://engineer.kodekloud.com/) 100 Days of MLOps challenge. Each write-up covers what broke, why, how I fixed it, and what I would do differently in production.
 
-**Challenge progress:** 92/100 tasks completed · **Write-ups:** 44/100
+**Challenge progress:** 92/100 tasks completed · **Write-ups:** 69/100
 
 ## Where to start
 
 - **Have an error?** Use the [troubleshooting index](docs/troubleshooting.md).
 - **Good first read:** [Day 91](10-orchestration-k8s/day-91-argo-mlflow-pipeline/), one stuck pipeline with three separate causes.
-- **Interested in silent bugs?** Read [Day 37](04-training/day-37-pipeline-wiring/) and [Day 27](03-mlflow/day-27-registry-preprocessing/), where nothing crashes but the result is wrong.
+- **Interested in silent bugs?** Read Days [27](03-mlflow/day-27-registry-preprocessing/), [37](04-training/day-37-pipeline-wiring/), [43](05-features-secrets-data-quality/day-43-feast-online-store/) and [65](07-serving/day-65-canary-rollout/), where nothing crashes but the result is wrong.
 - **New to data versioning?** Read [Days 10-19](02-dvc/) in order.
 - **Following the challenge?** Try each task before reading the solution.
 
@@ -26,7 +26,9 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The PyTorch test is skipped unless you also install `torch`. CI also validates the Kubernetes and Argo files and scans for secrets.
+Tests are skipped if their tool is not installed. Feast, Great Expectations and BentoML each need their own environment, from the files in [`tests/requirements/`](tests/requirements/). The Docker tests run only with `DOCKER_TESTS=1`.
+
+CI runs all of these. It also validates the Kubernetes and Argo files and scans for secrets.
 
 ## Tasks
 
@@ -94,42 +96,42 @@ The PyTorch test is skipped unless you also install `torch`. CI also validates t
 
 | Day | Task | Completed |
 |---|---|---|
-| 41 | Scaffold a Feast Feature Repository and Build a Training Set | 2026-09-03 |
-| 42 | Define a Feast Feature View (Entity + Field Schema) | 2026-09-04 |
-| 43 | Materialize Features and Read Them from the Online Store | 2026-09-20 |
+| 41 | [Scaffold a Feast Feature Repository and Build a Training Set](05-features-secrets-data-quality/day-41-feast-training-set/) | 2026-09-03 |
+| 42 | [Define a Feast Feature View (Entity + Field Schema)](05-features-secrets-data-quality/day-42-feast-feature-view/) | 2026-09-04 |
+| 43 | [Materialize Features and Read Them from the Online Store](05-features-secrets-data-quality/day-43-feast-online-store/) | 2026-09-20 |
 | 44 | Store MLflow's Admin Password in HashiCorp Vault | 2026-09-29 |
-| 45 | Authenticate MLflow to Vault via AppRole and Fix Its KV Policy | 2026-10-01 |
-| 46 | Author Data-Quality Expectations with Great Expectations | 2026-10-04 |
-| 47 | Debug a Failing Great Expectations Checkpoint | 2026-10-06 |
-| 48 | Enforce a Data-Quality Checkpoint as a Blocking CI Gate | 2026-10-07 |
-| 49 | Secrets + Data-Quality Integration Capstone | 2026-10-09 |
+| 45 | [Authenticate MLflow to Vault via AppRole and Fix Its KV Policy](05-features-secrets-data-quality/day-45-vault-approle/) | 2026-10-01 |
+| 46 | [Author Data-Quality Expectations with Great Expectations](05-features-secrets-data-quality/day-46-data-quality-expectations/) | 2026-10-04 |
+| 47 | [Debug a Failing Great Expectations Checkpoint](05-features-secrets-data-quality/day-47-debug-failing-checkpoint/) | 2026-10-06 |
+| 48 | [Enforce a Data-Quality Checkpoint as a Blocking CI Gate](05-features-secrets-data-quality/day-48-blocking-ci-gate/) | 2026-10-07 |
+| 49 | [Secrets + Data-Quality Integration Capstone](05-features-secrets-data-quality/day-49-secrets-quality-capstone/) | 2026-10-09 |
 
 ### Docker
 
 | Day | Task | Completed |
 |---|---|---|
-| 50 | Create Docker Image for ML Training Environment | 2026-10-10 |
-| 51 | Create Multi-Stage Docker Build for ML Serving | 2026-10-12 |
-| 52 | Fix a Broken Jupyter + MLflow + SeaweedFS Compose Stack | 2026-10-13 |
-| 53 | Fix a Broken PyTorch Dockerfile (CPU-Wheel URL) | 2026-10-14 |
-| 54 | Push ML Model Images to Container Registry | 2026-10-16 |
-| 55 | Fix a Broken Dockerfile HEALTHCHECK and EXPOSE | 2026-10-17 |
-| 56 | Fix a Docker CI Pipeline with Git-SHA Tagging | 2026-10-18 |
+| 50 | [Create Docker Image for ML Training Environment](06-docker/day-50-training-image/) | 2026-10-10 |
+| 51 | [Create Multi-Stage Docker Build for ML Serving](06-docker/day-51-multi-stage-build/) | 2026-10-12 |
+| 52 | [Fix a Broken Jupyter + MLflow + SeaweedFS Compose Stack](06-docker/day-52-compose-dev-stack/) | 2026-10-13 |
+| 53 | [Fix a Broken PyTorch Dockerfile (CPU-Wheel URL)](06-docker/day-53-pytorch-cpu-image/) | 2026-10-14 |
+| 54 | [Push ML Model Images to Container Registry](06-docker/day-54-push-to-registry/) | 2026-10-16 |
+| 55 | [Fix a Broken Dockerfile HEALTHCHECK and EXPOSE](06-docker/day-55-healthcheck/) | 2026-10-17 |
+| 56 | [Fix a Docker CI Pipeline with Git-SHA Tagging](06-docker/day-56-git-sha-tagging/) | 2026-10-18 |
 
 ### Model serving
 
 | Day | Task | Completed |
 |---|---|---|
-| 57 | Serve an ML Model with Flask | 2026-10-20 |
-| 58 | Serve an ML Model with FastAPI | 2026-10-31 |
-| 59 | Run Batch Predictions on a Dataset | 2026-11-01 |
-| 60 | Package a Model as a BentoML Service | 2026-11-02 |
-| 61 | Deploy a Model-Serving Container via Portainer | 2026-11-07 |
-| 62 | Implement A/B Testing for Model Deployment | 2026-11-09 |
-| 63 | Async Predictions with a Redis-Backed Worker | 2026-11-13 |
-| 64 | Serve Multiple Models Behind Unified API Gateway | 2026-11-14 |
-| 65 | Simulate a Canary Rollout for Model Updates | 2026-11-15 |
-| 66 | Production Model Serving with Docker Compose | 2026-11-22 |
+| 57 | [Serve an ML Model with Flask](07-serving/day-57-flask-api/) | 2026-10-20 |
+| 58 | [Serve an ML Model with FastAPI](07-serving/day-58-fastapi/) | 2026-10-31 |
+| 59 | [Run Batch Predictions on a Dataset](07-serving/day-59-batch-predictions/) | 2026-11-01 |
+| 60 | [Package a Model as a BentoML Service](07-serving/day-60-bentoml/) | 2026-11-02 |
+| 61 | [Deploy a Model-Serving Container via Portainer](07-serving/day-61-portainer/) | 2026-11-07 |
+| 62 | [Implement A/B Testing for Model Deployment](07-serving/day-62-ab-testing/) | 2026-11-09 |
+| 63 | [Async Predictions with a Redis-Backed Worker](07-serving/day-63-async-redis/) | 2026-11-13 |
+| 64 | [Serve Multiple Models Behind Unified API Gateway](07-serving/day-64-api-gateway/) | 2026-11-14 |
+| 65 | [Simulate a Canary Rollout for Model Updates](07-serving/day-65-canary-rollout/) | 2026-11-15 |
+| 66 | [Production Model Serving with Docker Compose](07-serving/day-66-production-stack/) | 2026-11-22 |
 
 ### Monitoring
 

@@ -46,6 +46,34 @@ Start from what you can see.
 | `forward() missing 1 required positional argument` | The model was called with no input | Extra `()` after `.to(device)` | [39](../04-training/day-39-pytorch-checkpointing/) |
 | A report is empty although the code looks right | It is overwritten later in the file | Every write to that file | [40](../04-training/day-40-training-capstone/) |
 
+## Features, secrets and data quality
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| Feast loads zero rows with no error | End date too early, or TTL too short | The date range printed by the command | [43](../05-features-secrets-data-quality/day-43-feast-online-store/) |
+| `feast apply` fails on an unrelated script | It runs every Python file in the folder | `if __name__ == "__main__":` | [43](../05-features-secrets-data-quality/day-43-feast-online-store/) |
+| Vault login works, but reading gives 403 | Misspelt policy, or `/data/` missing from the path | The token's policies | [45](../05-features-secrets-data-quality/day-45-vault-approle/) |
+| Real data fails a check that test data passed | The rule or the data is wrong | The failing values | [47](../05-features-secrets-data-quality/day-47-debug-failing-checkpoint/) |
+| A CI check never fails | Its error code is ignored | `continue-on-error`, `\|\| true` | [48](../05-features-secrets-data-quality/day-48-blocking-ci-gate/) |
+
+## Docker
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| `port is already allocated` | Another container is using it | `docker ps` | [51](../06-docker/day-51-multi-stage-build/) |
+| A port answers with the wrong service | Port mappings are swapped | `docker compose ps` | [52](../06-docker/day-52-compose-dev-stack/) |
+| App works but is `unhealthy` | Wrong address, or a tool missing from the image | Run the check with `docker exec` | [55](../06-docker/day-55-healthcheck/) |
+
+## Serving
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| `externally-managed-environment` from pip | The system's Python is protected | Use a virtual environment | [57](../07-serving/day-57-flask-api/) |
+| Predictions are wrong with no error | Columns in the wrong order, or missing fields set to 0 | Input just before `predict` | [57](../07-serving/day-57-flask-api/), [59](../07-serving/day-59-batch-predictions/) |
+| The same error after every fix | You are not changing what the error describes | Compare with the original file | [63](../07-serving/day-63-async-redis/) |
+| nginx returns 404 for a working app | `location` missing, or the last slash in `proxy_pass` | `nginx.conf` | [64](../07-serving/day-64-api-gateway/) |
+| nginx returns HTML instead of JSON | It cannot reach the app | Host and port in `upstream` | [66](../07-serving/day-66-production-stack/) |
+
 ## Orchestration and Kubernetes
 
 | Symptom | Likely cause | Check first | Day |

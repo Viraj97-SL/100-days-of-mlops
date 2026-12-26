@@ -1,0 +1,10 @@
+# The same deployment as the Portainer form, written as code.
+services:
+  fraud-api:
+    image: fraud-detector:v1
+    container_name: fraud-api
+    ports:
+      - "8085:8085"
+    volumes:
+      - /root/code/serving:/app
+    restart: unless-stopped

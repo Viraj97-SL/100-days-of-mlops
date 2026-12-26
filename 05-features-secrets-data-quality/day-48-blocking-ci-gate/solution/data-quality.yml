@@ -1,0 +1,17 @@
+name: Data Quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  data-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Great Expectations
+        run: pip install --break-system-packages great_expectations pandas numpy
+      - name: Run data quality gate
+        run: python3 -m src.gx_run

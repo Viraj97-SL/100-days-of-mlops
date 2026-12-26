@@ -1,42 +1,90 @@
-# 100 Days of MLOps
+# 100 Days of MLOps: a Hands-On Course
 
-My solutions and notes from the [KodeKloud](https://engineer.kodekloud.com/) 100 Days of MLOps challenge. Each write-up covers what broke, why, how I fixed it, and what I would do differently in production.
+Learn how machine learning models are built, shipped and kept healthy in the real world. Each lesson starts from a problem, teaches the theory behind it, and lets you fix it yourself.
 
-**Challenge progress:** 92/100 tasks completed · **Write-ups:** 69/100
+It began as my work through the [KodeKloud](https://engineer.kodekloud.com/) 100 Days of MLOps challenge. I have turned 92 completed tasks into lessons that anyone can follow, without access to the labs.
+
+**92 lessons** · Days 93-100 will follow when I finish them
+
+## What is MLOps?
+
+A data scientist trains a model on a laptop, and it works. Then the hard questions start:
+
+- Can someone else get the same result?
+- Which data and which settings produced this model?
+- How do other programs use it?
+- How do we replace it safely, and how do we notice when it stops being right?
+
+**MLOps** (machine learning operations) is the set of habits and tools that answer these questions. It brings software engineering to machine learning.
+
+## The story
+
+You work for a company that detects **card fraud**. Over the course, one small model goes from a messy folder to an automated system:
+
+```mermaid
+flowchart LR
+  A["1. Foundations"] --> B["2. Data versions"] --> C["3. Experiments"] --> D["4. Training"]
+  D --> E["5. Features, secrets, quality"] --> F["6. Docker"] --> G["7. Serving"]
+  G --> H["8. Monitoring"] --> I["9. CI/CD"] --> J["10. Orchestration"]
+```
+
+## Who is it for?
+
+You can write a simple Python script and use a terminal. Everything else is explained as you go. If a word is new, look in the [glossary](docs/glossary.md).
+
+## How each lesson works
+
+1. **The problem**: what is broken, and why it matters
+2. **Theory**: the ideas behind it, from zero
+3. **Step by step**: commands you can run, with each part explained
+4. **What went wrong for me**: my own mistakes
+5. **Check your understanding** and **exercises**
+
+Read the problem, then try to fix it before you read the steps. You will remember it better.
 
 ## Where to start
 
-- **Have an error?** Use the [troubleshooting index](docs/troubleshooting.md).
-- **Good first read:** [Day 91](10-orchestration-k8s/day-91-argo-mlflow-pipeline/), one stuck pipeline with three separate causes.
-- **Interested in silent bugs?** Read Days [27](03-mlflow/day-27-registry-preprocessing/), [37](04-training/day-37-pipeline-wiring/), [43](05-features-secrets-data-quality/day-43-feast-online-store/) and [65](07-serving/day-65-canary-rollout/), where nothing crashes but the result is wrong.
-- **New to data versioning?** Read [Days 10-19](02-dvc/) in order.
-- **Following the challenge?** Try each task before reading the solution.
+| You are... | Start here |
+|---|---|
+| New to all of this | [Module 1](01-foundations/), then go in order |
+| A data scientist | [Module 2](02-dvc/) and [Module 3](03-mlflow/) |
+| A software engineer | [Module 4](04-training/) for the machine learning side |
+| Looking at an error right now | The [troubleshooting index](docs/troubleshooting.md) |
 
-## How to read a write-up
+Some of the most useful lessons are about **silent** failures, where nothing crashes but the result is wrong: Days [27](03-mlflow/day-27-registry-preprocessing/), [37](04-training/day-37-pipeline-wiring/), [43](05-features-secrets-data-quality/day-43-feast-online-store/), [65](07-serving/day-65-canary-rollout/) and [74](08-monitoring/day-74-business-metric/).
 
-- **Problem**, **Fix** and **What went wrong** come from my notes and terminal output during the labs.
-- **Production notes** were added later and go beyond the lab.
-- Anything missing from my notes is marked as missing.
+## Practice data
 
-## Run the checks
+Many lessons need some data or a small model. This script makes them:
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+git clone https://github.com/Viraj97-SL/100-days-of-mlops
+cd 100-days-of-mlops
+python -m venv .venv && source .venv/bin/activate
+pip install pandas scikit-learn joblib
+python practice/make_data.py ~/fraud-practice
+```
+
+## Can I trust the solutions?
+
+The solutions are tested on every change. The tests run the code, build the Docker images, start real servers, and run the Kubernetes lessons on a real cluster. Many tests also put the original bug back, to prove that the explanation is right. Each lesson says so if a part was not tested.
+
+To run the main tests yourself:
+
+```bash
 pip install -r requirements-dev.txt
 pytest
 ```
 
-Tests are skipped if their tool is not installed. Feast, Great Expectations and BentoML each need their own environment, from the files in [`tests/requirements/`](tests/requirements/). The Docker tests run only with `DOCKER_TESTS=1`.
+Tests are skipped if their tool is not installed. Some tools need their own environment, from [`tests/requirements/`](tests/requirements/). The Docker and Kubernetes tests run only with `DOCKER_TESTS=1` and `K8S_TESTS=1`.
 
-CI runs all of these. It also validates the Kubernetes and Argo files and scans for secrets.
+## All lessons
 
-## Tasks
+### [Module 1: Foundations](01-foundations/)
 
-### Foundations
-
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
-| 1 | Create a Python Virtual Environment for ML | 2026-05-12 |
+| 1 | [Create a Python Virtual Environment for ML](01-foundations/day-01-virtual-environments/) | 2026-05-12 |
 | 2 | [Fix a Broken JupyterLab Server Configuration](01-foundations/day-02-jupyterlab-config/) | 2026-05-13 |
 | 3 | [Fix a Broken uv Lockfile Specification](01-foundations/day-03-uv-lockfile/) | 2026-05-15 |
 | 4 | [Add a .gitignore and Untrack Committed Artifacts](01-foundations/day-04-project-structure/) | 2026-05-16 |
@@ -46,9 +94,9 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 8 | [Fix a Broken pre-commit Configuration](01-foundations/day-08-pre-commit/) | 2026-05-20 |
 | 9 | [Fix a Broken Cookiecutter Template for ML Projects](01-foundations/day-09-cookiecutter/) | 2026-05-21 |
 
-### Data versioning with DVC
+### [Module 2: Data versioning with DVC](02-dvc/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 10 | [Initialize DVC in an Existing Git Repository](02-dvc/day-10-dvc-init/) | 2026-05-23 |
 | 11 | [Track a Dataset with DVC](02-dvc/day-11-track-dataset/) | 2026-05-24 |
@@ -61,9 +109,9 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 18 | [Version Datasets and Models Across Git Branches](02-dvc/day-18-data-branches/) | 2026-06-01 |
 | 19 | [Complete a Production DVC Pipeline with SeaweedFS Remote](02-dvc/day-19-dvc-capstone/) | 2026-06-02 |
 
-### Experiment tracking with MLflow
+### [Module 3: Experiment tracking with MLflow](03-mlflow/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 20 | [Start the MLflow Tracking Server](03-mlflow/day-20-mlflow-server/) | 2026-06-05 |
 | 21 | [Log an ML Experiment to MLflow](03-mlflow/day-21-log-experiment/) | 2026-06-07 |
@@ -77,9 +125,9 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 29 | [Fix MLflow's Remote Artifact-Store Wiring (PostgreSQL + SeaweedFS)](03-mlflow/day-29-remote-artifact-store/) | 2026-08-11 |
 | 30 | [End-to-End MLflow: Register, Serve, and Monitor the Champion](03-mlflow/day-30-serve-and-monitor/) | 2026-08-12 |
 
-### Training pipelines
+### [Module 4: Training pipelines](04-training/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 31 | [Fix a Broken Config-Driven Training Setup](04-training/day-31-config-driven/) | 2026-08-15 |
 | 32 | [Make a Training Script Reproducible (Seed Discipline)](04-training/day-32-reproducible-training/) | 2026-08-16 |
@@ -92,23 +140,23 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 39 | [Make a PyTorch Trainer Device-Aware with Checkpointing](04-training/day-39-pytorch-checkpointing/) | 2026-09-01 |
 | 40 | [Fix and Complete a Five-Stage Training Capstone](04-training/day-40-training-capstone/) | 2026-09-02 |
 
-### Features, secrets and data quality
+### [Module 5: Features, secrets and data quality](05-features-secrets-data-quality/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 41 | [Scaffold a Feast Feature Repository and Build a Training Set](05-features-secrets-data-quality/day-41-feast-training-set/) | 2026-09-03 |
 | 42 | [Define a Feast Feature View (Entity + Field Schema)](05-features-secrets-data-quality/day-42-feast-feature-view/) | 2026-09-04 |
 | 43 | [Materialize Features and Read Them from the Online Store](05-features-secrets-data-quality/day-43-feast-online-store/) | 2026-09-20 |
-| 44 | Store MLflow's Admin Password in HashiCorp Vault | 2026-09-29 |
+| 44 | [Store MLflow's Admin Password in HashiCorp Vault](05-features-secrets-data-quality/day-44-vault-secrets/) | 2026-09-29 |
 | 45 | [Authenticate MLflow to Vault via AppRole and Fix Its KV Policy](05-features-secrets-data-quality/day-45-vault-approle/) | 2026-10-01 |
 | 46 | [Author Data-Quality Expectations with Great Expectations](05-features-secrets-data-quality/day-46-data-quality-expectations/) | 2026-10-04 |
 | 47 | [Debug a Failing Great Expectations Checkpoint](05-features-secrets-data-quality/day-47-debug-failing-checkpoint/) | 2026-10-06 |
 | 48 | [Enforce a Data-Quality Checkpoint as a Blocking CI Gate](05-features-secrets-data-quality/day-48-blocking-ci-gate/) | 2026-10-07 |
 | 49 | [Secrets + Data-Quality Integration Capstone](05-features-secrets-data-quality/day-49-secrets-quality-capstone/) | 2026-10-09 |
 
-### Docker
+### [Module 6: Docker](06-docker/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 50 | [Create Docker Image for ML Training Environment](06-docker/day-50-training-image/) | 2026-10-10 |
 | 51 | [Create Multi-Stage Docker Build for ML Serving](06-docker/day-51-multi-stage-build/) | 2026-10-12 |
@@ -118,9 +166,9 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 55 | [Fix a Broken Dockerfile HEALTHCHECK and EXPOSE](06-docker/day-55-healthcheck/) | 2026-10-17 |
 | 56 | [Fix a Docker CI Pipeline with Git-SHA Tagging](06-docker/day-56-git-sha-tagging/) | 2026-10-18 |
 
-### Model serving
+### [Module 7: Model serving](07-serving/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 57 | [Serve an ML Model with Flask](07-serving/day-57-flask-api/) | 2026-10-20 |
 | 58 | [Serve an ML Model with FastAPI](07-serving/day-58-fastapi/) | 2026-10-31 |
@@ -133,41 +181,41 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 65 | [Simulate a Canary Rollout for Model Updates](07-serving/day-65-canary-rollout/) | 2026-11-15 |
 | 66 | [Production Model Serving with Docker Compose](07-serving/day-66-production-stack/) | 2026-11-22 |
 
-### Monitoring
+### [Module 8: Monitoring](08-monitoring/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
-| 67 | Add Prometheus as a Grafana Data Source | 2026-11-26 |
-| 68 | Build a Grafana Time-Series Panel for Prediction Accuracy | 2026-11-27 |
-| 69 | Build a Grafana Table Panel for Per-Feature Data Drift | 2026-11-28 |
-| 70 | Enforce Accuracy Gates with an Evidently Test Suite and a Grafana Alert | 2026-11-29 |
-| 71 | Build a 4-Panel Model-Overview Grafana Dashboard | 2026-11-30 |
-| 72 | Configure a Grafana Contact Point and Notification Policy | 2026-12-01 |
-| 73 | Promote a Retrained Model via a Champion/Challenger Gate | 2026-12-02 |
-| 74 | Add a Custom Business Metric and a Grafana Version Variable | 2026-12-03 |
-| 75 | Fix and Complete an End-to-End Monitoring Stack: Prometheus, Grafana, Evidently | 2026-12-04 |
+| 67 | [Add Prometheus as a Grafana Data Source](08-monitoring/day-67-grafana-data-source/) | 2026-11-26 |
+| 68 | [Build a Grafana Time-Series Panel for Prediction Accuracy](08-monitoring/day-68-accuracy-panel/) | 2026-11-27 |
+| 69 | [Build a Grafana Table Panel for Per-Feature Data Drift](08-monitoring/day-69-drift-table/) | 2026-11-28 |
+| 70 | [Enforce Accuracy Gates with an Evidently Test Suite and a Grafana Alert](08-monitoring/day-70-quality-gates/) | 2026-11-29 |
+| 71 | [Build a 4-Panel Model-Overview Grafana Dashboard](08-monitoring/day-71-model-overview/) | 2026-11-30 |
+| 72 | [Configure a Grafana Contact Point and Notification Policy](08-monitoring/day-72-alert-routing/) | 2026-12-01 |
+| 73 | [Promote a Retrained Model via a Champion/Challenger Gate](08-monitoring/day-73-champion-challenger/) | 2026-12-02 |
+| 74 | [Add a Custom Business Metric and a Grafana Version Variable](08-monitoring/day-74-business-metric/) | 2026-12-03 |
+| 75 | [Fix and Complete an End-to-End Monitoring Stack: Prometheus, Grafana, Evidently](08-monitoring/day-75-broken-monitoring-stack/) | 2026-12-04 |
 
-### CI/CD
+### [Module 9: CI/CD](09-ci-cd/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
-| 76 | Create CI Pipeline for ML Code Linting and Testing | 2026-12-06 |
-| 77 | Fix a Failing Data-Quality Job in Gitea Actions | 2026-12-07 |
-| 78 | Parallelise Tests via a Gitea Actions Matrix Strategy | 2026-12-08 |
-| 79 | Publish CI Training Artefacts via upload-artifact | 2026-12-09 |
-| 80 | Wire Repository Secrets into a Gitea Actions Workflow | 2026-12-10 |
-| 81 | Tag a Release and Publish to the Gitea Package Registry | 2026-12-12 |
-| 82 | Compose Gitea Workflows via workflow_call | 2026-12-13 |
-| 83 | Revert a Broken ML Release via the Gitea Revert Button | 2026-12-14 |
-| 84 | Enforce Branch Protection on the main Branch | 2026-12-15 |
+| 76 | [Create CI Pipeline for ML Code Linting and Testing](09-ci-cd/day-76-lint-and-test/) | 2026-12-06 |
+| 77 | [Fix a Failing Data-Quality Job in Gitea Actions](09-ci-cd/day-77-data-quality-job/) | 2026-12-07 |
+| 78 | [Parallelise Tests via a Gitea Actions Matrix Strategy](09-ci-cd/day-78-test-matrix/) | 2026-12-08 |
+| 79 | [Publish CI Training Artefacts via upload-artifact](09-ci-cd/day-79-upload-artifacts/) | 2026-12-09 |
+| 80 | [Wire Repository Secrets into a Gitea Actions Workflow](09-ci-cd/day-80-repository-secrets/) | 2026-12-10 |
+| 81 | [Tag a Release and Publish to the Gitea Package Registry](09-ci-cd/day-81-release-workflow/) | 2026-12-12 |
+| 82 | [Compose Gitea Workflows via workflow_call](09-ci-cd/day-82-reusable-workflows/) | 2026-12-13 |
+| 83 | [Revert a Broken ML Release via the Gitea Revert Button](09-ci-cd/day-83-revert-a-merge/) | 2026-12-14 |
+| 84 | [Enforce Branch Protection on the main Branch](09-ci-cd/day-84-branch-protection/) | 2026-12-15 |
 
-### Orchestration and Kubernetes
+### [Module 10: Orchestration and Kubernetes](10-orchestration-k8s/)
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
-| 85 | Submit Your First Argo Workflow | 2026-12-16 |
-| 86 | Fix a Broken Argo DAG Dependency Chain | 2026-12-17 |
-| 87 | Pass Data Between Argo Steps with Output Parameters and Branching | 2026-12-19 |
+| 85 | [Submit Your First Argo Workflow](10-orchestration-k8s/day-85-first-argo-workflow/) | 2026-12-16 |
+| 86 | [Fix a Broken Argo DAG Dependency Chain](10-orchestration-k8s/day-86-argo-dag-dependencies/) | 2026-12-17 |
+| 87 | [Pass Data Between Argo Steps with Output Parameters and Branching](10-orchestration-k8s/day-87-argo-quality-gate/) | 2026-12-19 |
 | 88 | [Fix a Missing `@task` Decorator in a Prefect Flow](10-orchestration-k8s/day-88-prefect-missing-task/) | 2026-12-20 |
 | 89 | [Parallel Model Training with Argo withParam Fan-Out](10-orchestration-k8s/day-89-argo-fan-out/) | 2026-12-21 |
 | 90 | [Automated Retraining with Argo CronWorkflow](10-orchestration-k8s/day-90-argo-cronworkflow/) | 2026-12-22 |
@@ -178,17 +226,17 @@ CI runs all of these. It also validates the Kubernetes and Argo files and scans 
 | 95 | Complete a Kubeflow Pipeline and Run It via the KFP UI | Not yet |
 | 96 | Deploy a GitOps Application via the ArgoCD NEW APP Form | Not yet |
 
-### Capstone
+### Module 11: Capstone
 
-| Day | Task | Completed |
+| Day | Lesson | Completed |
 |---|---|---|
 | 97 | Capstone (1/4): End-to-End MLOps System: Train, Register, Serve | Not yet |
 | 98 | Capstone (2/4): Monitoring and Automated Retraining | Not yet |
 | 99 | Capstone (3/4): GitOps Continuous Deployment with ArgoCD | Not yet |
 | 100 | Capstone (4/4): Close the Loop with Prometheus + Grafana Observability | Not yet |
 
-Linked tasks have a write-up. KodeKloud has revised some tasks since I completed them; those pages say so.
+The titles are KodeKloud's current ones. A few tasks were revised after I completed them, and those lessons say so.
 
 ## Note
 
-This is an unofficial personal project, not affiliated with KodeKloud. Tasks are described in my own words. All data and services are from disposable lab environments.
+This is an unofficial personal project, not affiliated with KodeKloud. Lessons are written in my own words, and the data is made up.

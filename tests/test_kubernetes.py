@@ -6,6 +6,8 @@ CI creates one with kind.
 
 import json
 import os
+import shutil
+import subprocess
 import time
 
 import pytest
@@ -217,3 +219,35 @@ def test_day_92_target_port(cluster):
     print("DAY 92 FAILURE:", failure)
     ready = cluster.run("kubectl", "get", "deploy", "fraud-detector")
     assert "2/2" in ready
+
+
+def test_reader_commands_and_web_page(cluster):
+    """The argo commands from Day 87 and the web page from the module's README."""
+    if not shutil.which("argo"):
+        pytest.skip("argo is not installed")
+    template = next(LABS.glob("day-87-*/solution/*.yaml"))
+    cluster.run("argo", "lint", "--offline", str(template))
+    cluster.run("kubectl", "apply", "-f", str(template))
+    name = "workflowtemplate/train-and-maybe-register"
+    cluster.run(
+        "argo", "submit", "-n", "argo", "--from", name, "-p", "min_score=0.99", "--wait"
+    )
+    assert "Skipped" in cluster.run(
+        "argo", "get", "-n", "argo", "@latest", "-o", "json"
+    )
+
+    patch = '[{"op":"replace","path":"/spec/template/spec/containers/0/args",'
+    patch += '"value":["server","--auth-mode=server"]}]'
+    deployment = ("-n", "argo", "deployment/argo-server")
+    cluster.run("kubectl", "patch", *deployment, "--type=json", "-p", patch)
+    cluster.run("kubectl", "rollout", "status", *deployment, "--timeout=180s")
+    forward = subprocess.Popen(
+        ["kubectl", "port-forward", "-n", "argo", "svc/argo-server", "2746:2746"]
+    )
+    try:
+        url = "https://localhost:2746/api/v1/workflows/argo"
+        curl = ["curl", "-sSfk", "--retry", "20", "--retry-all-errors"]
+        cluster.run(*curl, "--retry-delay", "1", url)
+    finally:
+        forward.terminate()
+        forward.wait()

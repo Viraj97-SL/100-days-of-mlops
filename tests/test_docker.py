@@ -282,7 +282,9 @@ def test_days_67_to_75_monitoring_stack(docker, monkeypatch):
         # Low accuracy: the alert reaches the webhook with its label.
         monkeypatch.setitem(ENV, "ACCURACY", "0.60")
         docker.run(*command, "up", "-d", "metric-emitter")
-        alert = wait_for(received, seconds=120)[0]["alerts"][0]
+        message = wait_for(received, seconds=120)[0]
+        assert message["channel"] == "hook"
+        alert = message["alerts"][0]
         assert alert["status"] == "firing"
         assert alert["labels"]["severity"] == "high"
     finally:

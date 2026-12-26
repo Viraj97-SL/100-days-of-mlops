@@ -74,10 +74,36 @@ Start from what you can see.
 | nginx returns 404 for a working app | `location` missing, or the last slash in `proxy_pass` | `nginx.conf` | [64](../07-serving/day-64-api-gateway/) |
 | nginx returns HTML instead of JSON | It cannot reach the app | Host and port in `upstream` | [66](../07-serving/day-66-production-stack/) |
 
+## Monitoring
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| Grafana cannot reach Prometheus at `localhost` | Inside a container, `localhost` is that container | Use the service name | [67](../08-monitoring/day-67-grafana-data-source/) |
+| A failed quality check does not stop CI | The script prints the failure but exits with 0 | `echo $?` after running it | [70](../08-monitoring/day-70-quality-gates/) |
+| An alert fires, but nobody is told | Its labels do not match a notification policy | Labels on the alert rule | [72](../08-monitoring/day-72-alert-routing/) |
+| Grafana stops at startup after adding alert files | A policy names a contact point that does not exist | `docker logs` for Grafana | [72](../08-monitoring/day-72-alert-routing/) |
+| `UntrustedTypesFoundException` when saving a model | MLflow's safe file format does not trust tree models by default | `skops_trusted_types` | [73](../08-monitoring/day-73-champion-challenger/) |
+| Every metric is frozen, but `/metrics` works | The thread that updates them has crashed | The program's log | [74](../08-monitoring/day-74-business-metric/) |
+| Empty panels and no clear error | One link in the chain is broken | Test each link, starting at the source | [75](../08-monitoring/day-75-broken-monitoring-stack/) |
+
+## CI/CD
+
+| Symptom | Likely cause | Check first | Day |
+|---|---|---|---|
+| Your fix is right, but the check still fails | You changed a different branch from the pull request | `git branch -a` and the open pull requests | [77](../09-ci-cd/day-77-data-quality-job/) |
+| A replace command changed too many lines | The pattern matched more than you expected | `git diff` before you commit | [78](../09-ci-cd/day-78-test-matrix/) |
+| `upload-artifact` is rejected | Wrong major version for your platform | v3 for the lab's Gitea, v4 or later for GitHub | [79](../09-ci-cd/day-79-upload-artifacts/) |
+| The token is set, but MLflow refuses the login | MLflow reads `MLFLOW_TRACKING_TOKEN` | The variable's name | [80](../09-ci-cd/day-80-repository-secrets/) |
+| `commit ... is a merge but no -m option was given` | A merge has two parents | `git revert -m 1` | [83](../09-ci-cd/day-83-revert-a-merge/) |
+| Merging a branch again says `Already up to date` | It was merged before and then reverted | Revert the revert | [83](../09-ci-cd/day-83-revert-a-merge/) |
+| An administrator can still merge red code | The branch rule does not cover administrators | The admin override setting | [84](../09-ci-cd/day-84-branch-protection/) |
+
 ## Orchestration and Kubernetes
 
 | Symptom | Likely cause | Check first | Day |
 |---|---|---|---|
+| A DAG step fails because a file is missing | It does not wait for the step that writes the file | `dependencies` | [86](../10-orchestration-k8s/day-86-argo-dag-dependencies/) |
+| The workflow is green, but no model was registered | A `when` condition skipped the step | The status of each step | [87](../10-orchestration-k8s/day-87-argo-quality-gate/) |
 | Prefect flow succeeds but a step is missing from the graph | Function has no `@task` | Decorators on every function the flow calls | [88](../10-orchestration-k8s/day-88-prefect-missing-task/) |
 | Argo fan-in step never runs | A parallel branch failed | Status of each fan-out branch | [89](../10-orchestration-k8s/day-89-argo-fan-out/) |
 | CronWorkflow creates no child workflows | Missing `schedules` | `kubectl get cronworkflow -n argo -o yaml` | [90](../10-orchestration-k8s/day-90-argo-cronworkflow/) |

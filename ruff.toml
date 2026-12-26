@@ -1,2 +1,8 @@
+# Starter files are broken on purpose, so do not check or fix them.
+extend-exclude = ["01-foundations/*/start"]
+
 [lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[format]
+exclude = ["*.md"] # keep the aligned comments in lessons

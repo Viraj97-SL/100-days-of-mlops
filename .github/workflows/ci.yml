@@ -87,6 +87,8 @@ jobs:
           kubectl create role workflow-results -n argo --verb=create,patch --resource=workflowtaskresults.argoproj.io
           kubectl create rolebinding workflow-results -n argo --role=workflow-results --serviceaccount=argo:default
           kubectl rollout status -n argo deploy/workflow-controller --timeout=180s
+          curl -sSfL "https://github.com/argoproj/argo-workflows/releases/download/${ARGO_VERSION}/argo-linux-amd64.gz" | gunzip > /tmp/argo
+          chmod +x /tmp/argo && sudo mv /tmp/argo /usr/local/bin/
       - run: pytest -s tests/test_kubernetes.py --durations=0
 
   manifests:

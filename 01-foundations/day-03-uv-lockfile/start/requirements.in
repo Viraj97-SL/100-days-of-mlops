@@ -1,0 +1,4 @@
+scikit-lern>=1.2.0
+mlflow
+pandas>=99.0
+flask>=2.0

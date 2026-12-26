@@ -25,8 +25,16 @@ def test_yaml_parses(path):
 @pytest.mark.parametrize("day", DAYS, ids=lambda p: p.name)
 def test_day_has_standard_sections(day):
     text = (day / "README.md").read_text()
-    for heading in ("## Verify", "## Lesson", "## Production notes"):
-        assert heading in text
+    for heading in (
+        "## What you will learn",
+        "## The problem",
+        "## Theory",
+        "## Step by step",
+        "## Check your understanding",
+        "## Exercises",
+        "## Summary",
+    ):
+        assert f"\n{heading}\n" in text, heading
 
 
 def test_day_89_fans_out_then_reduces():

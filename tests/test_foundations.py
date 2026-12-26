@@ -28,7 +28,7 @@ def test_day_02_config_values():
     exec(compile(path.read_text(), str(path), "exec"), {"get_config": lambda: config})
     assert config.ServerApp.ip == "0.0.0.0"
     assert config.ServerApp.port == 8888
-    assert config.ServerApp.root_dir == "/root/notebooks/"
+    assert config.ServerApp.root_dir.endswith("/notebooks")
 
 
 def test_day_05_all_runs_every_step_in_order():

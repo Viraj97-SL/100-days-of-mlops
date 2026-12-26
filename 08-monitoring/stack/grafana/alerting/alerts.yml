@@ -43,11 +43,18 @@ contactPoints:
         type: webhook
         settings:
           url: http://webhook-sink:5000/hook
+  - orgId: 1
+    name: low-priority
+    receivers:
+      - uid: low-priority-webhook
+        type: webhook
+        settings:
+          url: http://webhook-sink:5000/low-priority
 
 # Day 72: which alerts go there.
 policies:
   - orgId: 1
-    receiver: grafana-default-email
+    receiver: low-priority # everything that no route below matches
     group_wait: 5s
     routes:
       - receiver: on-call

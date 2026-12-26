@@ -6,9 +6,9 @@ app = Flask(__name__)
 received = []
 
 
-@app.post("/hook")
-def hook():
-    received.append(request.get_json())
+@app.post("/<channel>")
+def receive(channel):
+    received.append({"channel": channel, "alerts": request.get_json()["alerts"]})
     return "", 204
 
 

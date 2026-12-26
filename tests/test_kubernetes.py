@@ -192,13 +192,26 @@ def test_day_91_trains_and_registers(cluster):
 
 
 def run_curl(cluster, url, ok=True):
+    """Call a URL from inside the cluster and return the output.
+
+    Reads the pod's log instead of attaching to it: a fast pod can finish before
+    kubectl attaches, and then its output is lost.
+    """
+    pod = f"curl-{time.time_ns()}"
     curl = ("curl", "-sS", "--max-time", "10", url)
     image = "--image=curlimages/curl"
-    return cluster.run(
-        *("kubectl", "run", f"curl-{time.time_ns()}", "--rm", "-i", "--quiet"),
-        *("--restart=Never", image, "--", *curl),
-        ok=ok,
-    )
+    cluster.run("kubectl", "run", pod, "--restart=Never", image, "--", *curl)
+    deadline = time.monotonic() + 100
+    phase = ""
+    while phase not in ("Succeeded", "Failed"):
+        assert time.monotonic() < deadline, f"{pod} did not finish: {phase}"
+        time.sleep(1)
+        status = ("-o", "jsonpath={.status.phase}")
+        phase = cluster.run("kubectl", "get", "pod", pod, *status).strip()
+    output = cluster.run("kubectl", "logs", pod)
+    cluster.run("kubectl", "delete", "pod", pod, "--wait=false")
+    assert (phase == "Succeeded") is ok, output
+    return output
 
 
 def test_day_92_target_port(cluster):

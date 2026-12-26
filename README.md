@@ -1,4 +1,10 @@
+![100 Days of MLOps](docs/images/logo.svg)
+
 # 100 Days of MLOps: a Hands-On Course
+
+[![CI](https://github.com/Viraj97-SL/100-days-of-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/Viraj97-SL/100-days-of-mlops/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+![Lessons](https://img.shields.io/badge/lessons-92%2F100-blue)
 
 Learn how machine learning models are built, shipped and kept healthy in the real world. Each lesson starts from a problem, teaches the theory behind it, and lets you fix it yourself.
 
@@ -27,6 +33,28 @@ flowchart LR
   D --> E["5. Features, secrets, quality"] --> F["6. Docker"] --> G["7. Serving"]
   G --> H["8. Monitoring"] --> I["9. CI/CD"] --> J["10. Orchestration"]
 ```
+
+## Tools you will meet
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
+![DVC](https://img.shields.io/badge/DVC-13ADC7?logo=dvc&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![Vault](https://img.shields.io/badge/Vault-FFEC6E?logo=vault&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3BABC3?logo=flask&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-FF4438?logo=redis&logoColor=white)
+![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white)
+![Gitea](https://img.shields.io/badge/Gitea-609926?logo=gitea&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
+![Argo](https://img.shields.io/badge/Argo-EF7B4D?logo=argo&logoColor=white)
+![Prefect](https://img.shields.io/badge/Prefect-070E10?logo=prefect&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)
 
 ## Who is it for?
 
@@ -237,6 +265,10 @@ Tests are skipped if their tool is not installed. Some tools need their own envi
 
 The titles are KodeKloud's current ones. A few tasks were revised after I completed them, and those lessons say so.
 
+## Licence
+
+Everything here is under the [MIT licence](LICENSE): you may use, change and share it, as long as you keep the copyright notice.
+
 ## Note
 
-This is an unofficial personal project, not affiliated with KodeKloud. Lessons are written in my own words, and the data is made up.
+This is an unofficial personal project, not affiliated with KodeKloud. The data is made up. Product names and logos belong to their owners.

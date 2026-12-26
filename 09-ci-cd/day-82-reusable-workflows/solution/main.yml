@@ -1,0 +1,15 @@
+name: Main
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    uses: ./.gitea/workflows/lint.yml
+  test:
+    uses: ./.gitea/workflows/test.yml
+  report:
+    uses: ./.gitea/workflows/report.yml

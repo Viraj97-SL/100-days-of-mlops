@@ -142,3 +142,25 @@ def test_day_30_monitor_exit_code(workspace, status, healthy):
         url = f"http://127.0.0.1:{server.server_port}/health"
         workspace.run("bash", str(script), url, ok=healthy)
         server.shutdown()
+
+
+def test_day_73_promotes_only_a_better_model(workspace):
+    from sklearn.dummy import DummyClassifier
+
+    mlflow.set_experiment("retraining")
+    for f1 in (0.71, 0.82, 0.82):
+        with mlflow.start_run():
+            mlflow.log_metric("f1_score", f1)
+            mlflow.sklearn.log_model(
+                DummyClassifier().fit([[0.0]], [0]),
+                name="model",
+                registered_model_name="fraud-detector",
+            )
+    client = mlflow.MlflowClient()
+    client.set_registered_model_alias("fraud-detector", "production", "1")
+    script = "08-monitoring/day-73-champion-challenger/solution/promote.py"
+
+    assert "promoted v2" in workspace.script(script, "2")
+    assert "kept v2" in workspace.script(script, "3")  # a tie is not a win
+    alias = client.get_model_version_by_alias("fraud-detector", "production")
+    assert str(alias.version) == "2"

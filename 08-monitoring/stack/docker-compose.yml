@@ -1,0 +1,37 @@
+# One monitoring stack for Days 67-75.
+services:
+  metric-emitter:
+    build: ./app
+    container_name: metric-emitter
+    environment:
+      ACCURACY: ${ACCURACY:-0.85}
+    ports:
+      - "5000:5000"
+
+  # Stands in for a chat or paging service. GET / shows what it received.
+  webhook-sink:
+    build: ./app
+    container_name: webhook-sink
+    command: ["python3", "webhook_sink.py"]
+    ports:
+      - "5001:5000"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: mon-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: mon-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/alerting:/etc/grafana/provisioning/alerting:ro

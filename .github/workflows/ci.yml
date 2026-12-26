@@ -2,7 +2,6 @@ name: ci
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -36,6 +35,8 @@ jobs:
             tests: tests/test_feast.py
           - name: data-quality
             tests: tests/test_data_quality.py
+          - name: evidently
+            tests: tests/test_quality_gate.py
           - name: bentoml
             tests: tests/test_serving.py -k bentoml
     name: ${{ matrix.name }}
@@ -53,7 +54,7 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       DOCKER_TESTS: "1"
     steps:
@@ -63,6 +64,30 @@ jobs:
           python-version: "3.13"
       - run: pip install pytest flask
       - run: pytest tests/test_docker.py --durations=0
+
+  kubernetes:
+    # Runs the Argo and Kubernetes labs on a throwaway cluster.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ARGO_VERSION: v4.0.4
+      K8S_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest pyyaml
+      - run: kind create cluster --wait 120s
+      - name: Install Argo Workflows
+        run: |
+          kubectl create namespace argo
+          kubectl apply -n argo --server-side -f "https://github.com/argoproj/argo-workflows/releases/download/${ARGO_VERSION}/install.yaml"
+          # Workflow pods report their results through this permission.
+          kubectl create role workflow-results -n argo --verb=create,patch --resource=workflowtaskresults.argoproj.io
+          kubectl create rolebinding workflow-results -n argo --role=workflow-results --serviceaccount=argo:default
+          kubectl rollout status -n argo deploy/workflow-controller --timeout=180s
+      - run: pytest -s tests/test_kubernetes.py --durations=0
 
   manifests:
     runs-on: ubuntu-latest
@@ -80,7 +105,7 @@ jobs:
       - name: Validate Kubernetes manifests
         run: /tmp/kubeconform -strict -summary 10-orchestration-k8s/day-92-*/solution
       - name: Lint Argo manifests
-        run: /tmp/argo lint --offline 10-orchestration-k8s/day-89-*/solution 10-orchestration-k8s/day-90-*/solution 10-orchestration-k8s/day-91-*/solution
+        run: /tmp/argo lint --offline 10-orchestration-k8s/day-8[5679]-*/solution 10-orchestration-k8s/day-90-*/solution 10-orchestration-k8s/day-91-*/solution
 
   secrets:
     runs-on: ubuntu-latest

@@ -1,10 +1,12 @@
 """Build and run the Docker solutions. Set DOCKER_TESTS=1 to run these."""
 
+import base64
 import json
 import os
 import shutil
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import pytest
@@ -243,3 +245,119 @@ def test_day_66_whole_stack(docker, monkeypatch):
         wait_for(lambda: "Model API" in http(search, headers=login)[1])
     finally:
         docker.run(*command, "down", "-v")
+
+
+def test_days_67_to_75_monitoring_stack(docker, monkeypatch):
+    monkeypatch.setitem(ENV, "GRAFANA_PASSWORD", "example")
+    monkeypatch.setitem(ENV, "NO_PROXY", "localhost")
+    path = docker.path / "stack"
+    shutil.copytree(ROOT / "08-monitoring/stack", path)
+    command = ("docker", "compose", "-f", str(path / "docker-compose.yml"))
+    login = {"Authorization": "Basic YWRtaW46ZXhhbXBsZQ=="}  # admin:example
+    grafana = "http://localhost:3000/api"
+
+    def received():
+        return json.loads(http("http://localhost:5001/")[1] or "[]")
+
+    try:
+        docker.run(*command, "up", "-d", "--build")
+        health = f"{grafana}/datasources/uid/prometheus/health"
+        wait_for(lambda: '"OK"' in http(health, headers=login)[1])
+
+        # Every query in every dashboard must return data.
+        found = json.loads(http(f"{grafana}/search?type=dash-db", headers=login)[1])
+        assert len(found) == 4
+        for item in found:
+            url = f"{grafana}/dashboards/uid/{item['uid']}"
+            for panel in json.loads(http(url, headers=login)[1])["dashboard"]["panels"]:
+                query = panel["targets"][0]["expr"].replace("$version", "v1|v2")
+                url = "http://localhost:9090/api/v1/query?query="
+                url += urllib.parse.quote(query)
+                wait_for(lambda url=url: json.loads(http(url)[1])["data"]["result"])
+
+        # Healthy accuracy: nobody is paged.
+        time.sleep(25)
+        assert received() == []
+
+        # Low accuracy: the alert reaches the webhook with its label.
+        monkeypatch.setitem(ENV, "ACCURACY", "0.60")
+        docker.run(*command, "up", "-d", "metric-emitter")
+        alert = wait_for(received, seconds=120)[0]["alerts"][0]
+        assert alert["status"] == "firing"
+        assert alert["labels"]["severity"] == "high"
+    finally:
+        docker.run(*command, "down", "-v")
+
+
+def test_day_84_branch_protection(docker, monkeypatch):
+    admin = "gitea-admin"
+    docker.start(
+        "test-gitea",
+        *("-p", "3001:3000", "-e", "GITEA__security__INSTALL_LOCK=true"),
+        "gitea/gitea:latest",
+    )
+    api = "http://localhost:3001/api/v1"
+    wait_for(lambda: http(f"{api}/version")[0] == 200)
+    for user, flag in ((admin, "--admin"), ("reviewer", "--restricted=false")):
+        docker.run(
+            *("docker", "exec", "-u", "git", "test-gitea"),
+            *("gitea", "admin", "user", "create", "--username", user),
+            *("--password", "example-pass", "--email", f"{user}@example.com"),
+            *(flag, "--must-change-password=false"),
+        )
+
+    def basic(user):
+        value = base64.b64encode(f"{user}:example-pass".encode()).decode()
+        return {"Authorization": f"Basic {value}"}
+
+    def call(path, body, user=admin, status=(200, 201, 204)):
+        code, text = http(f"{api}/{path}", body, basic(user))
+        assert code in status, (path, code, text)
+        return json.loads(text) if text.startswith("{") else text
+
+    token = call(f"users/{admin}/tokens", {"name": "t", "scopes": ["all"]})["sha1"]
+    call("user/repos", {"name": "demo", "auto_init": True, "default_branch": "main"})
+    repo = f"repos/{admin}/demo"
+
+    def pull_request(name):
+        text = base64.b64encode(b"x").decode()
+        change = {"content": text, "new_branch": name, "message": name}
+        call(f"{repo}/contents/{name}.txt", change)
+        return call(f"{repo}/pulls", {"head": name, "base": "main", "title": name})
+
+    monkeypatch.setitem(ENV, "GITEA_URL", "http://localhost:3001")
+    monkeypatch.setitem(ENV, "GITEA_REPO", f"{admin}/demo")
+    monkeypatch.setitem(ENV, "GITEA_TOKEN", token)
+    monkeypatch.setitem(ENV, "NO_PROXY", "localhost")
+    docker.run("bash", f"{lab('day-84-branch-protection')}/protect-main.sh")
+
+    # Direct changes to main are refused, even for an administrator.
+    direct = {"content": "eA==", "message": "direct", "branch": "main"}
+    call(f"{repo}/contents/direct.txt", direct, status=(403, 404, 422))
+
+    pull = pull_request("change")
+    merge = f"{repo}/pulls/{pull['number']}/merge"
+    refused = (403, 405, 409)
+    wait_for(
+        lambda: http(f"{api}/{merge}", {"Do": "merge"}, basic(admin))[0] in refused
+    )
+    # The admin override from the incident is refused as well.
+    call(merge, {"Do": "merge", "force_merge": True}, status=refused)
+
+    sha = pull["head"]["sha"]
+    for name in ("lint", "test"):
+        status = {"context": f"CI / {name} (pull_request)", "state": "success"}
+        call(f"{repo}/statuses/{sha}", status)
+    call(merge, {"Do": "merge"}, status=refused)  # green, but not reviewed
+
+    member = f"{api}/{repo}/collaborators/reviewer"
+    request = urllib.request.Request(
+        member,
+        data=b'{"permission": "write"}',
+        method="PUT",
+        headers={"Content-Type": "application/json", **basic(admin)},
+    )
+    urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request)
+    review = {"event": "APPROVED", "body": "ok", "commit_id": sha}
+    call(f"{repo}/pulls/{pull['number']}/reviews", review, user="reviewer")
+    call(merge, {"Do": "merge"})

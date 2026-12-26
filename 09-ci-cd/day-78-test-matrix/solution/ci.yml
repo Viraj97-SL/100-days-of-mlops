@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ruff
+        run: pip install --break-system-packages ruff
+      - name: Run Ruff
+        run: ruff check src tests
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # let every suite finish, so one push shows every failure
+      matrix:
+        suite: [train, data_quality, model_contract]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: pip install --break-system-packages pytest pandas numpy scikit-learn joblib
+      - name: Run ${{ matrix.suite }} tests
+        run: python3 -m pytest tests/test_${{ matrix.suite }}.py -v

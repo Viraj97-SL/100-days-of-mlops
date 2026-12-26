@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: fraud-train-
+  namespace: argo
+spec:
+  entrypoint: train-step
+  templates:
+    - name: train-step
+      container:
+        image: alpine:3.19
+        command: [sh, -c]
+        args: ["echo 'Starting model training...'; sleep 2; echo 'Training complete.'"]

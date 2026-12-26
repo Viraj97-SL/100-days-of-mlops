@@ -1,0 +1,55 @@
+apiVersion: 1
+
+# Day 70: when to alert.
+groups:
+  - orgId: 1
+    name: fraud-model
+    folder: ML Monitoring
+    interval: 10s
+    rules:
+      - uid: low-accuracy
+        title: Low prediction accuracy
+        condition: B
+        for: 10s
+        noDataState: Alerting # no data is a problem too
+        execErrState: Alerting
+        labels:
+          severity: high # the policy below matches this
+        annotations:
+          summary: Accuracy is below 0.80, or there is no data.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: avg_over_time(prediction_accuracy[1m])
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [0.80] }
+
+# Day 72: where alerts go.
+contactPoints:
+  - orgId: 1
+    name: on-call
+    receivers:
+      - uid: on-call-webhook
+        type: webhook
+        settings:
+          url: http://webhook-sink:5000/hook
+
+# Day 72: which alerts go there.
+policies:
+  - orgId: 1
+    receiver: grafana-default-email
+    group_wait: 5s
+    routes:
+      - receiver: on-call
+        object_matchers:
+          - [severity, "=", high]

@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install report dependencies
+        run: pip install --break-system-packages numpy scikit-learn joblib matplotlib
+      - name: Train
+        run: python3 -m src.train
+      - name: Plot confusion matrix
+        run: python3 -m src.plot
+      - name: Upload model report
+        # The lab's Gitea runner needs v3. GitHub needs v4 or later.
+        uses: actions/upload-artifact@v3
+        with:
+          name: model-report
+          path: artifacts/
+          if-no-files-found: error
